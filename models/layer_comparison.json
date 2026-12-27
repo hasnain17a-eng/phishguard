@@ -1,0 +1,119 @@
+[
+  {
+    "url": "https://example.com",
+    "url_model_phishing_prob": 0.2383,
+    "layer1_only_score": 14,
+    "layer1_only_label": "Low risk",
+    "with_l2_l3_score": 24,
+    "with_l2_l3_label": "Low risk",
+    "layer_scores": {
+      "url_model": 14,
+      "domain_check": 10,
+      "page_check": 0
+    },
+    "whois_status": "ok",
+    "whois_age_days": 11458,
+    "ssl_status": "invalid",
+    "page_status": "ok",
+    "has_password_field": false,
+    "external_form_count": 0,
+    "brand_mismatches": [],
+    "reasons": [
+      "SSL certificate issue detected (SSL certificate verification failed: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010))."
+    ],
+    "skipped_checks": []
+  },
+  {
+    "url": "https://www.python.org",
+    "url_model_phishing_prob": 0.2292,
+    "layer1_only_score": 14,
+    "layer1_only_label": "Low risk",
+    "with_l2_l3_score": 14,
+    "with_l2_l3_label": "Low risk",
+    "layer_scores": {
+      "url_model": 14,
+      "domain_check": 0,
+      "page_check": 0
+    },
+    "whois_status": "ok",
+    "whois_age_days": 11598,
+    "ssl_status": "ok",
+    "page_status": "ok",
+    "has_password_field": false,
+    "external_form_count": 0,
+    "brand_mismatches": [],
+    "reasons": [],
+    "skipped_checks": []
+  },
+  {
+    "url": "https://github.com/login",
+    "url_model_phishing_prob": 0.992,
+    "layer1_only_score": 60,
+    "layer1_only_label": "Suspicious",
+    "with_l2_l3_score": 68,
+    "with_l2_l3_label": "High risk",
+    "layer_scores": {
+      "url_model": 60,
+      "domain_check": 0,
+      "page_check": 8
+    },
+    "whois_status": "ok",
+    "whois_age_days": 7018,
+    "ssl_status": "ok",
+    "page_status": "ok",
+    "has_password_field": true,
+    "external_form_count": 0,
+    "brand_mismatches": [],
+    "reasons": [
+      "URL model strongly flags this link as phishing (99% probability).",
+      "Page contains 1 password input field(s)."
+    ],
+    "skipped_checks": []
+  },
+  {
+    "url": "https://www.wikipedia.org",
+    "url_model_phishing_prob": 0.1969,
+    "layer1_only_score": 12,
+    "layer1_only_label": "Low risk",
+    "with_l2_l3_score": 12,
+    "with_l2_l3_label": "Low risk",
+    "layer_scores": {
+      "url_model": 12,
+      "domain_check": 0,
+      "page_check": 0
+    },
+    "whois_status": "ok",
+    "whois_age_days": 9479,
+    "ssl_status": "ok",
+    "page_status": "ok",
+    "has_password_field": false,
+    "external_form_count": 0,
+    "brand_mismatches": [],
+    "reasons": [],
+    "skipped_checks": []
+  },
+  {
+    "url": "https://httpbin.org/html",
+    "url_model_phishing_prob": 0.9795,
+    "layer1_only_score": 59,
+    "layer1_only_label": "Suspicious",
+    "with_l2_l3_score": 59,
+    "with_l2_l3_label": "Suspicious",
+    "layer_scores": {
+      "url_model": 59,
+      "domain_check": 0,
+      "page_check": 0
+    },
+    "whois_status": "ok",
+    "whois_age_days": 5676,
+    "ssl_status": "ok",
+    "page_status": "ok",
+    "has_password_field": false,
+    "external_form_count": 0,
+    "brand_mismatches": [],
+    "reasons": [
+      "URL model strongly flags this link as phishing (98% probability)."
+    ],
+    "skipped_checks": []
+  }
+]

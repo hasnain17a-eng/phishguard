@@ -1,0 +1,102 @@
+{
+  "dataset_rows_raw": 235795,
+  "dataset_rows_clean": 235370,
+  "train_rows": 189688,
+  "test_rows": 45682,
+  "train_unique_domains": 135088,
+  "test_unique_domains": 33773,
+  "domain_overlap": 0,
+  "train_phishing_count": 81695,
+  "train_legitimate_count": 107993,
+  "test_phishing_count": 18825,
+  "test_legitimate_count": 26857,
+  "features": [
+    "url_length",
+    "domain_length",
+    "dot_count",
+    "hyphen_count",
+    "digit_count",
+    "symbol_count",
+    "has_at",
+    "subdomain_count",
+    "is_ip",
+    "suspicious_word_count"
+  ],
+  "bias_report": {
+    "legitimate": {
+      "count": 134850,
+      "pct_https": 100.0,
+      "pct_www": 100.0,
+      "pct_https_www": 100.0,
+      "pct_homepage_no_path": 100.0,
+      "top_5_tlds": {
+        "com": 68785,
+        "org": 16524,
+        "uk": 6073,
+        "net": 3998,
+        "de": 3310
+      }
+    },
+    "phishing": {
+      "count": 100520,
+      "pct_https": 48.63,
+      "pct_www": 41.5,
+      "pct_https_www": 2.43,
+      "pct_homepage_no_path": 71.64,
+      "top_5_tlds": {
+        "com": 43608,
+        "app": 6327,
+        "co": 4950,
+        "io": 3742,
+        "net": 3078
+      }
+    }
+  },
+  "models": {
+    "Logistic Regression": {
+      "accuracy": 0.8405,
+      "precision_phishing": 0.928,
+      "recall_phishing": 0.6646,
+      "f1_phishing": 0.7745,
+      "confusion_matrix_labels_0_1": [
+        [
+          12511,
+          6314
+        ],
+        [
+          970,
+          25887
+        ]
+      ]
+    },
+    "Random Forest": {
+      "accuracy": 0.8479,
+      "precision_phishing": 0.9331,
+      "recall_phishing": 0.6796,
+      "f1_phishing": 0.7865,
+      "confusion_matrix_labels_0_1": [
+        [
+          12794,
+          6031
+        ],
+        [
+          917,
+          25940
+        ]
+      ]
+    }
+  },
+  "best_model_name": "Random Forest",
+  "feature_importance": {
+    "url_length": 0.2744,
+    "digit_count": 0.2355,
+    "subdomain_count": 0.1772,
+    "symbol_count": 0.1075,
+    "dot_count": 0.0953,
+    "domain_length": 0.07,
+    "hyphen_count": 0.026,
+    "suspicious_word_count": 0.0137,
+    "has_at": 0.0002,
+    "is_ip": 0.0002
+  }
+}
