@@ -47,10 +47,6 @@ def main():
 
     st.title("🛡️ PhishGuard")
     st.subheader("AI-Based Phishing URL Detection System")
-    st.caption(
-        "BSCS Programming for AI Project — Combines URL ML analysis (Layer 1), "
-        "WHOIS & SSL checks (Layer 2), and safe raw HTML inspection (Layer 3)."
-    )
 
     bundle = load_model_bundle()
     if bundle is None:
