@@ -3,11 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PhishGuard — AI Phishing URL Detector</title>
+  <title>PhishGuard — 3D AI Phishing URL Detector</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
-  <div class="bg-glow"></div>
+  <!-- Live 3D WebGL Canvas (Three.js) -->
+  <canvas id="bg-3d" aria-hidden="true"></canvas>
+  <div class="bg-vignette" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
 
   <header class="topbar">
     <div class="container topbar-inner">
@@ -20,58 +23,70 @@
         </div>
         <div>
           <span class="brand-name">PhishGuard</span>
-          <span class="brand-tag">3-Layer AI URL Scanner</span>
+          <span class="brand-tag">AI URL Security Engine</span>
         </div>
       </div>
-      <div class="header-meta" id="model-badge">Loading model info…</div>
+      <div class="header-meta" id="model-badge">
+        <span class="live-dot"></span> Loading model…
+      </div>
     </div>
   </header>
 
   <main class="container">
     <!-- Hero / Scanner Card -->
     <section class="hero">
-      <h1>Inspect a URL Before You Click</h1>
+      <div class="pill-badge">3-LAYER REAL-TIME PROTECTION</div>
+      <h1 class="gradient-title">Inspect Any URL<br />Before You Click</h1>
       <p class="subtitle">
-        Combines a domain-grouped Machine Learning model (Layer 1), WHOIS &amp; SSL verification
-        (Layer 2), and safe raw HTML inspection (Layer 3) — with no browser or JavaScript execution.
+        Powered by domain-grouped Machine Learning, WHOIS &amp; SSL verification,
+        and sandboxed raw HTML analysis — zero browser execution.
       </p>
 
-      <form id="scan-form" class="scanner-card" novalidate>
-        <label for="url-input" class="sr-only">URL to inspect</label>
-        <div class="input-row">
-          <input
-            id="url-input"
-            type="text"
-            placeholder="https://example.com/login"
-            autocomplete="off"
-            spellcheck="false"
-            required
-          />
-          <button id="scan-btn" type="submit">
-            <span class="btn-label">Analyze URL</span>
-            <span class="spinner" aria-hidden="true"></span>
-          </button>
-        </div>
-
-        <div class="options-row">
-          <label class="toggle">
-            <input type="checkbox" id="toggle-l2" checked />
-            <span class="toggle-track"></span>
-            <span class="toggle-text">Layer 2: WHOIS &amp; SSL</span>
-          </label>
-          <label class="toggle">
-            <input type="checkbox" id="toggle-l3" checked />
-            <span class="toggle-track"></span>
-            <span class="toggle-text">Layer 3: Raw HTML Check</span>
-          </label>
-          <div class="quick-samples">
-            <span class="samples-label">Try safe sample:</span>
-            <button type="button" class="chip" data-url="https://www.python.org">python.org</button>
-            <button type="button" class="chip" data-url="https://www.wikipedia.org">wikipedia.org</button>
-            <button type="button" class="chip" data-url="http://127.0.0.1:8000/test">127.0.0.1 (blocked)</button>
+      <div class="tilt-scene">
+        <form id="scan-form" class="scanner-card tilt-card" novalidate>
+          <div class="card-glare" aria-hidden="true"></div>
+          <label for="url-input" class="sr-only">URL to inspect</label>
+          <div class="input-row">
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+              <input
+                id="url-input"
+                type="text"
+                placeholder="https://example.com/login"
+                autocomplete="off"
+                spellcheck="false"
+                required
+              />
+            </div>
+            <button id="scan-btn" type="submit">
+              <span class="btn-label">Analyze URL</span>
+              <span class="spinner" aria-hidden="true"></span>
+            </button>
           </div>
-        </div>
-      </form>
+
+          <div class="options-row">
+            <label class="toggle">
+              <input type="checkbox" id="toggle-l2" checked />
+              <span class="toggle-track"></span>
+              <span class="toggle-text">WHOIS &amp; SSL</span>
+            </label>
+            <label class="toggle">
+              <input type="checkbox" id="toggle-l3" checked />
+              <span class="toggle-track"></span>
+              <span class="toggle-text">Raw HTML Check</span>
+            </label>
+            <div class="quick-samples">
+              <span class="samples-label">Try safe sample:</span>
+              <button type="button" class="chip" data-url="https://www.python.org">python.org</button>
+              <button type="button" class="chip" data-url="https://www.wikipedia.org">wikipedia.org</button>
+              <button type="button" class="chip" data-url="http://127.0.0.1:8000/test">127.0.0.1 (blocked)</button>
+            </div>
+          </div>
+        </form>
+      </div>
 
       <div id="error-banner" class="banner error hidden" role="alert"></div>
     </section>
@@ -79,9 +94,11 @@
     <!-- Results Section -->
     <section id="results" class="results hidden" aria-live="polite">
       <div class="summary-grid">
-        <!-- Risk Gauge Card -->
-        <div class="card gauge-card">
+        <!-- 3D Tilt Risk Gauge Card -->
+        <div class="card gauge-card tilt-card">
+          <div class="card-glare" aria-hidden="true"></div>
           <div class="gauge-wrap">
+            <div class="orbit-ring" aria-hidden="true"></div>
             <svg viewBox="0 0 120 120" class="gauge">
               <circle class="gauge-bg" cx="60" cy="60" r="52" />
               <circle id="gauge-arc" class="gauge-arc" cx="60" cy="60" r="52" />
@@ -104,15 +121,15 @@
 
           <div class="layer-bars">
             <div class="bar-item">
-              <div class="bar-head"><span>Layer 1: URL ML Model</span><strong id="l1-pts">0 / 60</strong></div>
+              <div class="bar-head"><span>Layer 1 · URL ML Model</span><strong id="l1-pts">0 / 60</strong></div>
               <div class="bar-track"><div id="l1-fill" class="bar-fill"></div></div>
             </div>
             <div class="bar-item">
-              <div class="bar-head"><span>Layer 2: Domain &amp; SSL</span><strong id="l2-pts">0 / 20</strong></div>
+              <div class="bar-head"><span>Layer 2 · Domain &amp; SSL</span><strong id="l2-pts">0 / 20</strong></div>
               <div class="bar-track"><div id="l2-fill" class="bar-fill"></div></div>
             </div>
             <div class="bar-item">
-              <div class="bar-head"><span>Layer 3: Raw HTML</span><strong id="l3-pts">0 / 25</strong></div>
+              <div class="bar-head"><span>Layer 3 · Raw HTML</span><strong id="l3-pts">0 / 25</strong></div>
               <div class="bar-track"><div id="l3-fill" class="bar-fill"></div></div>
             </div>
           </div>
@@ -150,9 +167,9 @@
 
     <!-- Model Stats Footer Card -->
     <section class="card stats-card" id="model-stats">
-      <h2>Model Benchmark (Domain-Grouped Held-Out Test Set)</h2>
+      <h2>Model Benchmark <span class="badge-inline">Held-Out Domain Split</span></h2>
       <p class="muted">
-        Trained on UCI PhiUSIIL (<code>URL</code> and <code>label</code> only) with scheme and
+        Evaluated on UCI PhiUSIIL (<code>URL</code> and <code>label</code> only) with scheme and
         <code>www.</code> stripped and <strong>0 domain overlap</strong> between train and test.
       </p>
       <div class="stats-grid" id="stats-grid">
@@ -170,9 +187,11 @@
       ⚠️ <strong>Disclaimer:</strong> No automated check can guarantee that a link is safe.
       Always verify the sender and domain before entering credentials.
     </p>
-    <p class="footer-sub">BSCS Programming for AI Project · PhishGuard · Pure Python (Flask + scikit-learn)</p>
+    <p class="footer-sub">PhishGuard · AI-Based 3-Layer URL Security Scanner</p>
   </footer>
 
-  <script src="{{ url_for('static', filename='script.js') }}"></script>
+  <!-- Three.js for interactive 3D WebGL background (gracefully degrades if blocked/offline) -->
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js" defer></script>
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
 </body>
 </html>

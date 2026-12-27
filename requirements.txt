@@ -7,4 +7,5 @@ beautifulsoup4>=4.12.0
 python-whois>=0.9.4
 streamlit>=1.32.0
 flask>=3.0.0
+gunicorn>=21.2.0
 pytest>=8.0.0
