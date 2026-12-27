@@ -4,10 +4,15 @@ into a transparent 0-100 risk score with clear human-readable reasons.
 
 Scoring rules (easy to explain in a viva):
 - Layer 1 (URL ML model):   up to 60 points = round(phishing_probability * 60)
-- Layer 2 (Domain & SSL):   up to 20 points
+- Layer 2 (Domain & SSL):   +0 to +20 points for risk signals
     - Domain age < 30 days:   +15 points
     - Domain age 30-180 days: +8 points
     - SSL invalid/expired:    +10 points
+- Layer 2 Trust Adjustment (reduces homepage/path bias on established sites):
+    - Applied ONLY when WHOIS age >= 365 days, SSL is valid ('ok'),
+      AND Layer 3 found NO external form actions and NO brand mismatches:
+        - Age >= 1825 days (5+ years): -30 points
+        - Age 365-1824 days (1-5 yrs): -20 points
 - Layer 3 (Webpage HTML):   up to 25 points
     - Password field found:   +8 points
     - Cross-domain form:      +12 points
@@ -124,7 +129,41 @@ def calculate_risk(
 
         layer_scores["page_check"] = min(25, page_pts)
 
-    total_score = min(100, max(0, sum(layer_scores.values())))
+    # --- Layer 2 Trust Adjustment (balances PhiUSIIL homepage/path bias) ---
+    # Only reduce risk when BOTH WHOIS age and SSL are verified AND Layer 3
+    # did not find any spoofing indicators (external form / brand mismatch).
+    trust_adjustment = 0
+    if use_layer2 and domain_result is not None:
+        whois_info = domain_result.get("whois", {}) or {}
+        ssl_info = domain_result.get("ssl", {}) or {}
+        age_days = whois_info.get("age_days")
+        has_spoofing_flag = False
+        if use_layer3 and page_result is not None and page_result.get("status") == "ok":
+            has_spoofing_flag = bool(
+                (page_result.get("external_form_actions") or [])
+                or (page_result.get("brand_mismatches") or [])
+            )
+
+        if (
+            whois_info.get("status") == "ok"
+            and age_days is not None
+            and ssl_info.get("status") == "ok"
+            and not has_spoofing_flag
+        ):
+            if age_days >= 1825:
+                trust_adjustment = -30
+                years = age_days // 365
+                reasons.append(
+                    f"Established domain ({years}+ years old) with valid SSL and no spoofing signs (-30 risk pts)."
+                )
+            elif age_days >= 365:
+                trust_adjustment = -20
+                reasons.append(
+                    f"Established domain ({age_days} days old) with valid SSL and no spoofing signs (-20 risk pts)."
+                )
+
+    raw_total = sum(layer_scores.values()) + trust_adjustment
+    total_score = min(100, max(0, raw_total))
     label = classify_score(total_score)
 
     return {
@@ -133,5 +172,6 @@ def calculate_risk(
         "reasons": reasons,
         "skipped_checks": skipped_checks,
         "layer_scores": layer_scores,
+        "trust_adjustment": trust_adjustment,
         "disclaimer": SAFE_DISCLAIMER,
     }

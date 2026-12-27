@@ -27,8 +27,50 @@ def test_low_risk_never_guarantees_safety():
         },
     )
     assert result["label"] == "Low risk"
-    assert result["score"] == 3
+    assert result["score"] == 0
+    assert result["trust_adjustment"] == -20
     assert "guaranteed safe" not in result["disclaimer"].lower()
+
+
+def test_established_domain_reduces_deep_link_false_positive():
+    # Simulates a legitimate login deep-link like instagram.com/accounts/login/?hl=en
+    result = calculate_risk(
+        phishing_probability=0.99,
+        domain_result={
+            "whois": {"status": "ok", "age_days": 5000},
+            "ssl": {"status": "ok", "is_valid": True},
+        },
+        page_result={
+            "status": "ok",
+            "has_password_field": False,
+            "external_form_actions": [],
+            "brand_mismatches": [],
+        },
+    )
+    assert result["trust_adjustment"] == -30
+    assert result["score"] == 29
+    assert result["label"] == "Low risk"
+
+
+def test_no_trust_reduction_when_spoofing_detected():
+    # Even on an old domain with valid SSL, brand mismatch blocks the trust bonus.
+    result = calculate_risk(
+        phishing_probability=0.90,
+        domain_result={
+            "whois": {"status": "ok", "age_days": 4000},
+            "ssl": {"status": "ok", "is_valid": True},
+        },
+        page_result={
+            "status": "ok",
+            "has_password_field": True,
+            "password_field_count": 1,
+            "external_form_actions": ["https://evil.example/post"],
+            "brand_mismatches": ["paypal"],
+        },
+    )
+    assert result["trust_adjustment"] == 0
+    assert result["score"] == 79
+    assert result["label"] == "High risk"
 
 
 def test_layers_2_and_3_can_elevate_suspicious_url_to_high_risk():
